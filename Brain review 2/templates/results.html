@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analysis Results — NeuroScan AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="nav-icon">🧠</span>
+      <span>NeuroScan AI</span>
+    </div>
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}">Analyze</a>
+      <a href="{{ url_for('insights') }}">Insights</a>
+      <a href="{{ url_for('research') }}">Research</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="results-header">
+      <h1>Analysis Results</h1>
+      <div class="badge {% if tumor_detected %}badge-danger{% else %}badge-success{% endif %}">
+        {% if tumor_detected %}⚠ Tumor Detected{% else %}✓ No Tumor Detected{% endif %}
+      </div>
+    </div>
+
+    <div class="confidence-bar-wrap">
+      <span>Confidence Score</span>
+      <div class="confidence-bar">
+        <div class="confidence-fill" style="width: {{ (confidence * 100)|round(1) }}%"></div>
+      </div>
+      <span class="confidence-pct">{{ (confidence * 100)|round(1) }}%</span>
+    </div>
+
+    <div class="image-grid">
+      <div class="image-card">
+        <h3>Original MRI</h3>
+        <img src="{{ url_for('static', filename=images.original) }}" alt="Original MRI" />
+      </div>
+      <div class="image-card">
+        <h3>Segmentation Mask</h3>
+        <img src="{{ url_for('static', filename=images.segmented) }}" alt="Segmentation" />
+      </div>
+      <div class="image-card">
+        <h3>Overlay</h3>
+        <img src="{{ url_for('static', filename=images.overlay) }}" alt="Overlay" />
+      </div>
+      <div class="image-card">
+        <h3>Grad-CAM Heatmap</h3>
+        <img src="{{ url_for('static', filename=images.gradcam) }}" alt="Grad-CAM" />
+      </div>
+    </div>
+
+    <div class="segments-section">
+      <h2>Tissue Distribution</h2>
+      <div class="segments-grid">
+        {% for seg in segments %}
+        <div class="segment-card">
+          <div class="segment-dot" style="background: {{ seg.color }}"></div>
+          <div class="segment-info">
+            <span class="segment-label">{{ seg.label }}</span>
+            <div class="segment-bar-wrap">
+              <div class="segment-bar" style="width: {{ seg.percentage }}%; background: {{ seg.color }}"></div>
+            </div>
+            <span class="segment-pct">{{ seg.percentage }}%</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="legend-section">
+      <h2>Segmentation Legend</h2>
+      <div class="legend-grid">
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#0f172a;border:1px solid #475569"></span>
+          <span>Normal Tissue</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#eab308"></span>
+          <span>Edema</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#ef4444"></span>
+          <span>Tumor Core</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#f97316"></span>
+          <span>Enhancing Tumor</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      ⚠ This tool is for research and educational purposes only. It is not a clinical diagnostic device.
+      Always consult a licensed medical professional for diagnosis.
+    </div>
+
+    <div class="actions">
+      <a href="{{ url_for('index') }}" class="btn btn-primary">← Analyze Another Image</a>
+      <a href="{{ url_for('insights') }}" class="btn btn-ghost">View Model Insights →</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>NeuroScan AI · Brain Tumor Segmentation · For research purposes only</p>
+  </footer>
+</body>
+</html>

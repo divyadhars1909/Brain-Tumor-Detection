@@ -1,0 +1,24 @@
+kind = "web"
+previewPath = "/"
+title = "Brain Tumor Segmentation"
+version = "1.0.0"
+id = "artifacts/brain-tumor-app"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 5000
+
+[services.development]
+run = "cd /home/runner/workspace && python app.py"
+
+[services.production]
+run = ["python", "/home/runner/workspace/app.py"]
+
+[services.env]
+PORT = "5000"

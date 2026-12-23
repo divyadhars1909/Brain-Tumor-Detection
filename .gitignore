@@ -1,0 +1,82 @@
+# Compiled output
+dist/
+tmp/
+out-tsc/
+*.tsbuildinfo
+.expo/
+.expo-shared/
+
+# Dependencies
+node_modules/
+
+# IDEs and editors
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# VS Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Misc
+.sass-cache/
+connect.lock
+coverage/
+libpeerconnection.log
+npm-debug.log
+yarn-error.log
+testem.log
+typings/
+
+# Replit
+.cache/
+.local/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Brain tumor dataset - DO NOT UPLOAD
+Brain Tumor Data/
+
+# Project/runtime files
+.artifacts/
+attached_assets/
+
+# Generated files
+static/outputs/
+static/uploads/
+
+# macOS
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+/Brain Tumor Data/
+# Brain tumor dataset - NEVER upload
+Brain Tumor Data/
+Brain Tumor Data/**
+
+# Large/project submission files
+*.zip
+*.mov
+*.mp4
+*.pdf
+*.ppt
+*.pptx
+*.key
+*.docx

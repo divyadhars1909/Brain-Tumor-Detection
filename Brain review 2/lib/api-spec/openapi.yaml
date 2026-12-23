@@ -1,0 +1,248 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Brain Tumor Segmentation API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: analysis
+    description: MRI analysis operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /analyze:
+    post:
+      operationId: analyzeMri
+      tags: [analysis]
+      summary: Analyze MRI image
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+              required:
+                - image
+      responses:
+        "200":
+          description: Analysis results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /insights:
+    get:
+      operationId: getInsights
+      tags: [analysis]
+      summary: Get model insights
+      responses:
+        "200":
+          description: Insights data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InsightsData"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+    SegmentationResult:
+      type: object
+      properties:
+        label:
+          type: string
+        percentage:
+          type: number
+        color:
+          type: string
+      required: [label, percentage, color]
+    AnalysisResult:
+      type: object
+      properties:
+        originalImage:
+          type: string
+        segmentedImage:
+          type: string
+        overlayImage:
+          type: string
+        gradcamImage:
+          type: string
+        segments:
+          type: array
+          items:
+            $ref: "#/components/schemas/SegmentationResult"
+        confidenceScore:
+          type: number
+        tumorDetected:
+          type: boolean
+      required: [originalImage, segmentedImage, overlayImage, gradcamImage, segments, confidenceScore, tumorDetected]
+    EpochMetric:
+      type: object
+      properties:
+        epoch:
+          type: number
+        trainLoss:
+          type: number
+        valLoss:
+          type: number
+        trainAcc:
+          type: number
+        valAcc:
+          type: number
+      required: [epoch, trainLoss, valLoss, trainAcc, valAcc]
+    ClassDistribution:
+      type: object
+      properties:
+        label:
+          type: string
+        count:
+          type: number
+        color:
+          type: string
+      required: [label, count, color]
+    DiceScore:
+      type: object
+      properties:
+        class_name:
+          type: string
+        unet:
+          type: number
+        fcn:
+          type: number
+        segnet:
+          type: number
+        color:
+          type: string
+      required: [class_name, unet, fcn, segnet, color]
+    IouScore:
+      type: object
+      properties:
+        class_name:
+          type: string
+        iou:
+          type: number
+        color:
+          type: string
+      required: [class_name, iou, color]
+    PrecisionRecall:
+      type: object
+      properties:
+        class_name:
+          type: string
+        precision:
+          type: number
+        recall:
+          type: number
+        f1:
+          type: number
+      required: [class_name, precision, recall, f1]
+    ModelComparison:
+      type: object
+      properties:
+        metric:
+          type: string
+        unet:
+          type: number
+        fcn:
+          type: number
+        segnet:
+          type: number
+      required: [metric, unet, fcn, segnet]
+    InsightsData:
+      type: object
+      properties:
+        trainingMetrics:
+          type: array
+          items:
+            $ref: "#/components/schemas/EpochMetric"
+        classDistribution:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClassDistribution"
+        diceScores:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiceScore"
+        iouScores:
+          type: array
+          items:
+            $ref: "#/components/schemas/IouScore"
+        precisionRecall:
+          type: array
+          items:
+            $ref: "#/components/schemas/PrecisionRecall"
+        modelComparison:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModelComparison"
+        datasetInfo:
+          type: object
+          properties:
+            totalImages:
+              type: number
+            trainImages:
+              type: number
+            testImages:
+              type: number
+            classes:
+              type: array
+              items:
+                type: string
+            source:
+              type: string
+          required: [totalImages, trainImages, testImages, classes, source]
+        modelInfo:
+          type: object
+          properties:
+            architecture:
+              type: string
+            parameters:
+              type: string
+            inputSize:
+              type: string
+            framework:
+              type: string
+          required: [architecture, parameters, inputSize, framework]
+      required: [trainingMetrics, classDistribution, diceScores, iouScores, precisionRecall, modelComparison, datasetInfo, modelInfo]
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required: [error, message]

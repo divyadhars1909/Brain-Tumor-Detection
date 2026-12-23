@@ -1,0 +1,15 @@
+packages:
+  "framer-motion": "Smooth page transitions and component animations for a premium feel"
+  "recharts": "Data visualization for model metrics and dataset insights"
+  "react-dropzone": "Seamless drag and drop file upload for MRI images"
+  "lucide-react": "Beautiful consistent iconography"
+
+images:
+  - path: "artifacts/brain-tumor-app/public/images/medical-bg.png"
+    description: "Dark moody medical AI background with faint glowing brain neuron nodes in deep cyan and slate blue, abstract, out of focus, premium and very subtle"
+    aspect_ratio: "16:9"
+
+notes:
+  - Assuming the API runs on the same origin via proxy
+  - Using generated Orval hooks from @workspace/api-client-react
+  - Defaulting to a strictly dark theme for a professional medical software aesthetic

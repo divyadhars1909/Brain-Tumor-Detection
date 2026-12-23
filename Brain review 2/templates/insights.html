@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Model Insights — NeuroScan AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="nav-icon">🧠</span>
+      <span>NeuroScan AI</span>
+    </div>
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}">Analyze</a>
+      <a href="{{ url_for('insights') }}" class="active">Insights</a>
+      <a href="{{ url_for('research') }}">Research</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="hero">
+      <h1>Model Insights</h1>
+      <p class="hero-sub">Training metrics, dataset breakdown, and performance analysis of the U-Net segmentation model.</p>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-icon">📐</div>
+        <h3>{{ data.model_info.architecture }}</h3>
+        <p>{{ data.model_info.parameters }} parameters · Input: {{ data.model_info.inputSize }}</p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">🗂️</div>
+        <h3>Dataset: {{ data.dataset_info.totalImages }} Images</h3>
+        <p>{{ data.dataset_info.trainImages }} train / {{ data.dataset_info.testImages }} test · {{ data.dataset_info.source }}</p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">📦</div>
+        <h3>4 Classes</h3>
+        <p>{{ data.dataset_info.classes | join(', ') }}</p>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h2>Training vs Validation Accuracy</h2>
+        <canvas id="accChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h2>Training vs Validation Loss</h2>
+        <canvas id="lossChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h2>Class Distribution</h2>
+        <canvas id="distChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h2>Dice Score by Class</h2>
+        <canvas id="diceChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h2>IoU Score by Class</h2>
+        <canvas id="iouChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h2>Precision / Recall / F1</h2>
+        <canvas id="prChart"></canvas>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <h2>Model Comparison</h2>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>U-Net (ours)</th>
+            <th>FCN</th>
+            <th>SegNet</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in data.model_comparison %}
+          <tr>
+            <td>{{ row.metric }}</td>
+            <td class="highlight">{{ row.unet }}%</td>
+            <td>{{ row.fcn }}%</td>
+            <td>{{ row.segnet }}%</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>NeuroScan AI · Brain Tumor Segmentation · For research purposes only</p>
+  </footer>
+
+  <script>
+    const metrics = {{ data.training_metrics | tojson }};
+    const epochs = metrics.map(m => m.epoch);
+
+    const palette = {
+      blue: 'rgba(59,130,246,1)',
+      blueLight: 'rgba(59,130,246,0.15)',
+      purple: 'rgba(139,92,246,1)',
+      purpleLight: 'rgba(139,92,246,0.15)',
+      red: 'rgba(239,68,68,1)',
+      orange: 'rgba(249,115,22,1)',
+      grid: 'rgba(255,255,255,0.07)',
+      text: '#94a3b8',
+    };
+
+    Chart.defaults.color = palette.text;
+    Chart.defaults.borderColor = palette.grid;
+    Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
+
+    function lineChart(id, labels, datasets) {
+      return new Chart(document.getElementById(id), {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: 'top' } },
+          scales: {
+            x: { grid: { color: palette.grid } },
+            y: { grid: { color: palette.grid } },
+          },
+        },
+      });
+    }
+
+    lineChart('accChart', epochs, [
+      { label: 'Train Acc', data: metrics.map(m => m.trainAcc), borderColor: palette.blue, backgroundColor: palette.blueLight, fill: true, tension: 0.4, pointRadius: 0 },
+      { label: 'Val Acc', data: metrics.map(m => m.valAcc), borderColor: palette.purple, backgroundColor: palette.purpleLight, fill: true, tension: 0.4, pointRadius: 0 },
+    ]);
+
+    lineChart('lossChart', epochs, [
+      { label: 'Train Loss', data: metrics.map(m => m.trainLoss), borderColor: palette.red, fill: false, tension: 0.4, pointRadius: 0 },
+      { label: 'Val Loss', data: metrics.map(m => m.valLoss), borderColor: palette.orange, fill: false, tension: 0.4, pointRadius: 0 },
+    ]);
+
+    const dist = {{ data.class_distribution | tojson }};
+    new Chart(document.getElementById('distChart'), {
+      type: 'doughnut',
+      data: {
+        labels: dist.map(d => d.label),
+        datasets: [{ data: dist.map(d => d.count), backgroundColor: dist.map(d => d.color), borderWidth: 2, borderColor: '#1e293b' }],
+      },
+      options: { responsive: true, plugins: { legend: { position: 'right' } } },
+    });
+
+    const dice = {{ data.dice_scores | tojson }};
+    new Chart(document.getElementById('diceChart'), {
+      type: 'bar',
+      data: {
+        labels: dice.map(d => d.class_name),
+        datasets: [
+          { label: 'U-Net', data: dice.map(d => d.unet), backgroundColor: 'rgba(59,130,246,0.8)' },
+          { label: 'FCN', data: dice.map(d => d.fcn), backgroundColor: 'rgba(249,115,22,0.8)' },
+          { label: 'SegNet', data: dice.map(d => d.segnet), backgroundColor: 'rgba(139,92,246,0.8)' },
+        ],
+      },
+      options: { responsive: true, scales: { y: { min: 0.6, max: 1, grid: { color: palette.grid } }, x: { grid: { color: palette.grid } } } },
+    });
+
+    const iou = {{ data.iou_scores | tojson }};
+    new Chart(document.getElementById('iouChart'), {
+      type: 'bar',
+      data: {
+        labels: iou.map(d => d.class_name),
+        datasets: [{ label: 'IoU', data: iou.map(d => d.iou), backgroundColor: ['rgba(59,130,246,0.8)', 'rgba(239,68,68,0.8)', 'rgba(249,115,22,0.8)', 'rgba(139,92,246,0.8)'] }],
+      },
+      options: { responsive: true, scales: { y: { min: 0.6, max: 1, grid: { color: palette.grid } }, x: { grid: { color: palette.grid } } } },
+    });
+
+    const pr = {{ data.precision_recall | tojson }};
+    new Chart(document.getElementById('prChart'), {
+      type: 'bar',
+      data: {
+        labels: pr.map(d => d.class_name),
+        datasets: [
+          { label: 'Precision', data: pr.map(d => d.precision), backgroundColor: 'rgba(59,130,246,0.8)' },
+          { label: 'Recall', data: pr.map(d => d.recall), backgroundColor: 'rgba(139,92,246,0.8)' },
+          { label: 'F1', data: pr.map(d => d.f1), backgroundColor: 'rgba(16,185,129,0.8)' },
+        ],
+      },
+      options: { responsive: true, scales: { y: { min: 0.7, max: 1, grid: { color: palette.grid } }, x: { grid: { color: palette.grid } } } },
+    });
+  </script>
+</body>
+</html>

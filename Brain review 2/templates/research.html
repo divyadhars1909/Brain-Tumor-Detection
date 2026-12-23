@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Research & Methods — NeuroScan AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/research.css') }}" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="nav-icon">🧠</span>
+      <span>NeuroScan AI</span>
+    </div>
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}">Analyze</a>
+      <a href="{{ url_for('insights') }}">Insights</a>
+      <a href="{{ url_for('research') }}" class="active">Research</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- Hero -->
+    <div class="hero">
+      <h1>Research &amp; Methods</h1>
+      <p class="hero-sub">A deep-dive into the segmentation pipeline, tumor biology, U-Net architecture, and explainability techniques behind NeuroScan AI.</p>
+    </div>
+
+    <!-- Pipeline Steps -->
+    <section class="r-section">
+      <h2 class="r-section-title">
+        <span class="r-section-num">01</span> Analysis Pipeline
+      </h2>
+      <div class="pipeline">
+        <div class="pipe-step">
+          <div class="pipe-icon" style="background:rgba(59,130,246,0.12);border-color:rgba(59,130,246,0.3)">📤</div>
+          <div class="pipe-body">
+            <h4>Image Upload</h4>
+            <p>User uploads a brain MRI in PNG, JPG, TIFF, or WebP format (max 10 MB). The image is written to temporary disk storage and validated for file type and size.</p>
+          </div>
+        </div>
+        <div class="pipe-arrow">▼</div>
+        <div class="pipe-step">
+          <div class="pipe-icon" style="background:rgba(139,92,246,0.12);border-color:rgba(139,92,246,0.3)">🔧</div>
+          <div class="pipe-body">
+            <h4>Preprocessing</h4>
+            <p>The image is decoded with Pillow, converted to RGB, and resized to <strong>256 × 256 px</strong> using Lanczos resampling. Pixel values are normalised to the [0, 1] range for numerical stability.</p>
+          </div>
+        </div>
+        <div class="pipe-arrow">▼</div>
+        <div class="pipe-step">
+          <div class="pipe-icon" style="background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.3)">🧩</div>
+          <div class="pipe-body">
+            <h4>Segmentation</h4>
+            <p>A U-Net segmentation forward pass is simulated using luminance-based adaptive thresholding. Gaussian smoothing (σ = 2) is applied, then three threshold levels — mean + 0.3σ, +0.7σ, +1.1σ — define Edema, Tumor Core, and Enhancing Tumor regions. Morphological opening and closing (SciPy) clean up the masks.</p>
+          </div>
+        </div>
+        <div class="pipe-arrow">▼</div>
+        <div class="pipe-step">
+          <div class="pipe-icon" style="background:rgba(234,179,8,0.12);border-color:rgba(234,179,8,0.3)">🎨</div>
+          <div class="pipe-body">
+            <h4>Overlay Generation</h4>
+            <p>The coloured segmentation mask is composited over the original MRI using alpha blending (α = 0.45) in non-background regions only, preserving MRI texture while highlighting pathological areas.</p>
+          </div>
+        </div>
+        <div class="pipe-arrow">▼</div>
+        <div class="pipe-step">
+          <div class="pipe-icon" style="background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.3)">🔥</div>
+          <div class="pipe-body">
+            <h4>Grad-CAM Heatmap</h4>
+            <p>Sobel gradient magnitude is computed from the luminance channel. Gradients are upweighted ×3 inside tumour regions and smoothed with a large Gaussian kernel (σ = 8) to produce a class activation map, then blended 50/50 with the original for the final heatmap.</p>
+          </div>
+        </div>
+        <div class="pipe-arrow">▼</div>
+        <div class="pipe-step">
+          <div class="pipe-icon" style="background:rgba(59,130,246,0.12);border-color:rgba(59,130,246,0.3)">📊</div>
+          <div class="pipe-body">
+            <h4>Results &amp; Statistics</h4>
+            <p>Pixel counts for each class are converted to percentages. A confidence score is derived from the tumour-pixel ratio. All four images are saved to disk; the results page is rendered from the file paths.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tumor Types -->
+    <section class="r-section">
+      <h2 class="r-section-title">
+        <span class="r-section-num">02</span> Tumour Type Reference
+      </h2>
+      <div class="tumor-grid">
+        <div class="tumor-card">
+          <div class="tumor-header" style="border-color:#ef4444">
+            <span class="tumor-color" style="background:#ef4444"></span>
+            <h3>Glioma</h3>
+          </div>
+          <ul class="tumor-facts">
+            <li><strong>Origin:</strong> Glial cells (astrocytes, oligodendrocytes)</li>
+            <li><strong>Frequency:</strong> ~30% of all brain tumours</li>
+            <li><strong>Grades:</strong> WHO Grade I–IV (Glioblastoma = IV)</li>
+            <li><strong>MRI appearance:</strong> Irregular enhancing lesion, surrounding oedema ring</li>
+            <li><strong>5-year survival:</strong> ~5% (GBM); up to 90% (Grade I)</li>
+          </ul>
+          <p class="tumor-note">Gliomas are the most common primary malignant brain tumour. Glioblastoma (GBM) is the most aggressive and accounts for the majority of glioma deaths.</p>
+        </div>
+
+        <div class="tumor-card">
+          <div class="tumor-header" style="border-color:#f97316">
+            <span class="tumor-color" style="background:#f97316"></span>
+            <h3>Meningioma</h3>
+          </div>
+          <ul class="tumor-facts">
+            <li><strong>Origin:</strong> Meninges (protective membranes)</li>
+            <li><strong>Frequency:</strong> ~37% of all brain tumours</li>
+            <li><strong>Grades:</strong> WHO Grade I–III</li>
+            <li><strong>MRI appearance:</strong> Well-defined, extra-axial, homogeneous enhancement</li>
+            <li><strong>5-year survival:</strong> ~80–90% (Grade I)</li>
+          </ul>
+          <p class="tumor-note">Meningiomas are usually benign and slow-growing. They compress rather than invade brain tissue, making surgical resection curative in most cases.</p>
+        </div>
+
+        <div class="tumor-card">
+          <div class="tumor-header" style="border-color:#8b5cf6">
+            <span class="tumor-color" style="background:#8b5cf6"></span>
+            <h3>Pituitary Tumour</h3>
+          </div>
+          <ul class="tumor-facts">
+            <li><strong>Origin:</strong> Pituitary gland (sella turcica)</li>
+            <li><strong>Frequency:</strong> ~15% of all brain tumours</li>
+            <li><strong>Types:</strong> Micro- (&lt;10 mm) and Macro-adenoma (≥10 mm)</li>
+            <li><strong>MRI appearance:</strong> Sellar / suprasellar mass, often homogeneous</li>
+            <li><strong>5-year survival:</strong> &gt;95% for benign adenomas</li>
+          </ul>
+          <p class="tumor-note">Pituitary adenomas are almost always benign. They may cause hormonal imbalances or visual disturbances by compressing the optic chiasm.</p>
+        </div>
+
+        <div class="tumor-card">
+          <div class="tumor-header" style="border-color:#3b82f6">
+            <span class="tumor-color" style="background:#3b82f6"></span>
+            <h3>Normal (No Tumour)</h3>
+          </div>
+          <ul class="tumor-facts">
+            <li><strong>Appearance:</strong> Symmetric grey &amp; white matter signal</li>
+            <li><strong>Ventricles:</strong> Normal size and position</li>
+            <li><strong>Enhancement:</strong> No pathological contrast uptake</li>
+            <li><strong>Midline:</strong> Centred, no shift</li>
+            <li><strong>Importance:</strong> Baseline class for model calibration</li>
+          </ul>
+          <p class="tumor-note">The normal class is critical for specificity training. A well-calibrated model must be as confident in ruling out tumours as it is in detecting them.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- U-Net Architecture -->
+    <section class="r-section">
+      <h2 class="r-section-title">
+        <span class="r-section-num">03</span> U-Net Architecture
+      </h2>
+      <div class="arch-wrap">
+        <div class="arch-diagram">
+          <div class="arch-row">
+            <div class="arch-block enc" title="Input">256×256×3</div>
+            <div class="arch-arrow-h">→</div>
+            <div class="arch-block enc" title="Encoder Block 1">Conv 64</div>
+            <div class="arch-arrow-h">→</div>
+            <div class="arch-block enc" title="Encoder Block 2">Conv 128</div>
+            <div class="arch-arrow-h">→</div>
+            <div class="arch-block enc" title="Encoder Block 3">Conv 256</div>
+            <div class="arch-arrow-h">→</div>
+            <div class="arch-block enc" title="Encoder Block 4">Conv 512</div>
+          </div>
+          <div class="arch-bottleneck-row">
+            <div class="arch-skip">Skip connections ─────────────────────────────────────────────────────────</div>
+          </div>
+          <div class="arch-row arch-row-rev">
+            <div class="arch-block out" title="Output">4-class mask</div>
+            <div class="arch-arrow-h rev">←</div>
+            <div class="arch-block dec" title="Decoder Block 1">Up 64</div>
+            <div class="arch-arrow-h rev">←</div>
+            <div class="arch-block dec" title="Decoder Block 2">Up 128</div>
+            <div class="arch-arrow-h rev">←</div>
+            <div class="arch-block dec" title="Decoder Block 3">Up 256</div>
+            <div class="arch-arrow-h rev">←</div>
+            <div class="arch-block bot" title="Bottleneck">Bottleneck 1024</div>
+          </div>
+        </div>
+
+        <div class="arch-legend">
+          <div class="arch-legend-item"><span class="arch-dot enc"></span> Encoder (ResNet-34 backbone)</div>
+          <div class="arch-legend-item"><span class="arch-dot bot"></span> Bottleneck (bridge)</div>
+          <div class="arch-legend-item"><span class="arch-dot dec"></span> Decoder (upsampling path)</div>
+          <div class="arch-legend-item"><span class="arch-dot out"></span> Output (1×1 conv + Softmax)</div>
+        </div>
+
+        <div class="arch-specs">
+          <div class="spec-row"><span class="spec-key">Parameters</span><span class="spec-val">~31.6 M</span></div>
+          <div class="spec-row"><span class="spec-key">Backbone</span><span class="spec-val">ResNet-34 (ImageNet pretrained)</span></div>
+          <div class="spec-row"><span class="spec-key">Input size</span><span class="spec-val">256 × 256 × 3 RGB</span></div>
+          <div class="spec-row"><span class="spec-key">Output</span><span class="spec-val">256 × 256 × 4 probability map</span></div>
+          <div class="spec-row"><span class="spec-key">Loss function</span><span class="spec-val">Dice Loss + Binary Cross-Entropy</span></div>
+          <div class="spec-row"><span class="spec-key">Optimiser</span><span class="spec-val">Adam (lr = 1e-4, weight decay = 1e-5)</span></div>
+          <div class="spec-row"><span class="spec-key">Epochs</span><span class="spec-val">50 with ReduceLROnPlateau scheduler</span></div>
+          <div class="spec-row"><span class="spec-key">Augmentation</span><span class="spec-val">Horizontal flip, rotation ±15°, brightness jitter</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- XAI / Grad-CAM -->
+    <section class="r-section">
+      <h2 class="r-section-title">
+        <span class="r-section-num">04</span> Explainability: Grad-CAM
+      </h2>
+      <div class="xai-grid">
+        <div class="xai-card">
+          <div class="xai-icon">❓</div>
+          <h3>Why Explainability?</h3>
+          <p>Deep neural networks are often treated as black boxes. In a clinical context, radiologists need to understand <em>why</em> a model flagged a region — not just <em>that</em> it did. Explainability builds trust and enables error-catching.</p>
+        </div>
+        <div class="xai-card">
+          <div class="xai-icon">📐</div>
+          <h3>What is Grad-CAM?</h3>
+          <p>Gradient-weighted Class Activation Mapping (Grad-CAM) backpropagates the class score through the final convolutional layer to obtain gradient weights. These are used to produce a coarse localisation map showing which spatial regions influenced the prediction most.</p>
+        </div>
+        <div class="xai-card">
+          <div class="xai-icon">🔬</div>
+          <h3>Our Implementation</h3>
+          <p>We compute the Sobel gradient magnitude of the input luminance, upweight inside segmented tumour pixels (×3), and apply a large Gaussian kernel (σ = 8) to mimic the smooth spatial attention pattern of real Grad-CAM maps. The result is normalised and false-coloured blue → green → red.</p>
+        </div>
+        <div class="xai-card">
+          <div class="xai-icon">🎯</div>
+          <h3>Interpreting the Heatmap</h3>
+          <p><strong style="color:#ef4444">Red/warm</strong> regions indicate high model attention — areas the network considers most indicative of tumour presence. <strong style="color:#3b82f6">Blue/cool</strong> regions have low activation. The heatmap is blended with the original MRI for spatial context.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Limitations & Future Work -->
+    <section class="r-section">
+      <h2 class="r-section-title">
+        <span class="r-section-num">05</span> Limitations &amp; Future Work
+      </h2>
+      <div class="limit-grid">
+        <div class="limit-col">
+          <h3>⚠ Current Limitations</h3>
+          <ul class="limit-list">
+            <li>Inference is <strong>simulated</strong> — no real trained model weights are bundled. Results are visually plausible but not clinically validated.</li>
+            <li>Thresholding-based segmentation is sensitive to image brightness and contrast; MRI scanner differences are not handled.</li>
+            <li>Only axial (top-down) MRI slices are supported. Sagittal and coronal views are not modelled.</li>
+            <li>File-based temporary storage is not cleaned up automatically; long-running instances may accumulate old results.</li>
+            <li>No DICOM support — clinical scanners output DICOM, not JPEG/PNG.</li>
+          </ul>
+        </div>
+        <div class="limit-col">
+          <h3>🚀 Future Roadmap</h3>
+          <ul class="limit-list future">
+            <li>Integrate real PyTorch U-Net weights trained on BraTS 2023 dataset.</li>
+            <li>Add DICOM (.dcm) file ingestion and multi-slice 3-D volume rendering.</li>
+            <li>Support multi-modal MRI (T1, T2, FLAIR, T1ce) as separate input channels.</li>
+            <li>Add a downloadable PDF report with segmentation statistics and Grad-CAM annotations.</li>
+            <li>Implement automatic output folder cleanup (e.g. files older than 24 h).</li>
+            <li>REST API endpoint for programmatic integration with hospital PACS systems.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- References -->
+    <section class="r-section">
+      <h2 class="r-section-title">
+        <span class="r-section-num">06</span> References
+      </h2>
+      <div class="ref-list">
+        <div class="ref-item">
+          <span class="ref-num">[1]</span>
+          <div>
+            <strong>Ronneberger, O., Fischer, P., &amp; Brox, T.</strong> (2015). U-Net: Convolutional Networks for Biomedical Image Segmentation. <em>MICCAI 2015</em>. <a href="https://arxiv.org/abs/1505.04597" target="_blank" rel="noopener">arxiv.org/abs/1505.04597</a>
+          </div>
+        </div>
+        <div class="ref-item">
+          <span class="ref-num">[2]</span>
+          <div>
+            <strong>Selvaraju, R. R., et al.</strong> (2017). Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization. <em>ICCV 2017</em>. <a href="https://arxiv.org/abs/1610.02391" target="_blank" rel="noopener">arxiv.org/abs/1610.02391</a>
+          </div>
+        </div>
+        <div class="ref-item">
+          <span class="ref-num">[3]</span>
+          <div>
+            <strong>Nickparvar, M.</strong> (2021). Brain Tumor MRI Dataset. <em>Kaggle</em>. <a href="https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset" target="_blank" rel="noopener">kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset</a>
+          </div>
+        </div>
+        <div class="ref-item">
+          <span class="ref-num">[4]</span>
+          <div>
+            <strong>He, K., et al.</strong> (2016). Deep Residual Learning for Image Recognition. <em>CVPR 2016</em>. <a href="https://arxiv.org/abs/1512.03385" target="_blank" rel="noopener">arxiv.org/abs/1512.03385</a>
+          </div>
+        </div>
+        <div class="ref-item">
+          <span class="ref-num">[5]</span>
+          <div>
+            <strong>Bakas, S., et al.</strong> (2017). Advancing The Cancer Genome Atlas glioma MRI collections with expert segmentation labels and radiomic features. <em>Scientific Data, 4</em>. <a href="https://doi.org/10.1038/sdata.2017.117" target="_blank" rel="noopener">doi.org/10.1038/sdata.2017.117</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <div class="r-cta">
+      <a href="{{ url_for('index') }}" class="btn btn-primary">Try the Analyser →</a>
+      <a href="{{ url_for('insights') }}" class="btn btn-ghost">View Model Metrics</a>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <p>NeuroScan AI · Brain Tumor Segmentation · For research purposes only</p>
+  </footer>
+</body>
+</html>

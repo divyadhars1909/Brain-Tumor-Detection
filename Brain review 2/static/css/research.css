@@ -1,0 +1,390 @@
+/* ── Research Page Styles ── */
+
+.r-section {
+  margin-bottom: 3.5rem;
+}
+
+.r-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.r-section-num {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  letter-spacing: 0.05em;
+}
+
+/* ── Pipeline ── */
+.pipeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.pipe-step {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+}
+
+.pipe-icon {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 12px;
+  border: 1px solid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+}
+
+.pipe-body h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.pipe-body p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.pipe-arrow {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  padding: 0.3rem 0;
+  margin-left: 1.5rem;
+}
+
+/* ── Tumor Cards ── */
+.tumor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.tumor-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tumor-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-left: 3px solid;
+  padding-left: 0.75rem;
+}
+
+.tumor-header h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.tumor-color {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tumor-facts {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.tumor-facts li {
+  font-size: 0.87rem;
+  color: var(--text-muted);
+  padding-left: 1rem;
+  position: relative;
+}
+
+.tumor-facts li::before {
+  content: "·";
+  position: absolute;
+  left: 0;
+  color: var(--primary);
+  font-weight: 900;
+}
+
+.tumor-facts strong {
+  color: var(--text);
+}
+
+.tumor-note {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-style: italic;
+  line-height: 1.55;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+/* ── Architecture ── */
+.arch-wrap {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.arch-diagram {
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+}
+
+.arch-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: 640px;
+}
+
+.arch-row-rev {
+  flex-direction: row-reverse;
+}
+
+.arch-block {
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  cursor: default;
+  transition: transform 0.15s;
+}
+
+.arch-block:hover { transform: translateY(-2px); }
+
+.arch-block.enc { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.35); color: #93c5fd; }
+.arch-block.dec { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+.arch-block.bot { background: rgba(249,115,22,0.12); border: 1px solid rgba(249,115,22,0.3); color: #fdba74; }
+.arch-block.out { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.3); color: #c4b5fd; }
+
+.arch-arrow-h {
+  flex: 1;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  min-width: 24px;
+}
+
+.arch-bottleneck-row {
+  padding: 0.4rem 0;
+}
+
+.arch-skip {
+  font-size: 0.75rem;
+  color: rgba(234,179,8,0.6);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.arch-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.arch-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.arch-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.arch-dot.enc { background: rgba(59,130,246,0.6); border: 1px solid rgba(59,130,246,0.5); }
+.arch-dot.dec { background: rgba(16,185,129,0.6); border: 1px solid rgba(16,185,129,0.5); }
+.arch-dot.bot { background: rgba(249,115,22,0.6); border: 1px solid rgba(249,115,22,0.5); }
+.arch-dot.out { background: rgba(139,92,246,0.6); border: 1px solid rgba(139,92,246,0.5); }
+
+.arch-specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.spec-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--bg3);
+  border-radius: 7px;
+  font-size: 0.87rem;
+}
+
+.spec-key { color: var(--text-muted); }
+.spec-val { font-weight: 600; text-align: right; }
+
+/* ── XAI ── */
+.xai-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.25rem;
+}
+
+.xai-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+.xai-icon {
+  font-size: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+.xai-card h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.6rem;
+}
+
+.xai-card p {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+/* ── Limitations ── */
+.limit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+@media (max-width: 700px) {
+  .limit-grid { grid-template-columns: 1fr; }
+}
+
+.limit-col {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+.limit-col h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.limit-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.limit-list li {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  padding-left: 1.25rem;
+  position: relative;
+  line-height: 1.55;
+}
+
+.limit-list li::before {
+  content: "⚠";
+  position: absolute;
+  left: 0;
+  font-size: 0.75rem;
+}
+
+.limit-list.future li::before {
+  content: "→";
+  color: var(--primary);
+}
+
+/* ── References ── */
+.ref-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ref-item {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  font-size: 0.87rem;
+  line-height: 1.6;
+}
+
+.ref-num {
+  color: var(--primary);
+  font-weight: 700;
+  white-space: nowrap;
+  min-width: 2rem;
+}
+
+.ref-item a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.ref-item a:hover {
+  text-decoration: underline;
+}
+
+.ref-item em {
+  color: var(--text-muted);
+}
+
+/* ── CTA ── */
+.r-cta {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  margin-bottom: 2rem;
+}
