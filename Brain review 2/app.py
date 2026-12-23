@@ -7,7 +7,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from flask import Flask, request, redirect, url_for, render_template, flash, jsonify
 from model.processor import analyze_image
 from model.utils import get_insights_data
-from PIL import Image
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "brain-tumor-segmentation-key-2024")
@@ -23,6 +22,16 @@ os.makedirs(OUTPUT_FOLDER, exist_ok=True)
 
 def allowed_file(filename: str) -> bool:
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def is_valid_result_id(result_id: str) -> bool:
+    """Validate that result_id is a strict UUID to prevent path traversal."""
+    if not result_id:
+        return False
+    try:
+        return str(uuid.UUID(result_id)) == result_id
+    except ValueError:
+        return False
 
 
 @app.route("/")
@@ -59,7 +68,11 @@ def analyze():
     with open(upload_path, "wb") as f:
         f.write(image_bytes)
 
-    result = analyze_image(image_bytes)
+    try:
+        result = analyze_image(image_bytes)
+    except Exception:
+        flash("Could not process the uploaded image. Please upload a valid MRI image file.", "error")
+        return redirect(url_for("index"))
 
     result["original_img"].save(os.path.join(out_dir, "original.png"))
     result["seg_img"].save(os.path.join(out_dir, "segmented.png"))
@@ -82,8 +95,20 @@ def _encode_segments(segments: list) -> str:
 @app.route("/results")
 def results():
     result_id = request.args.get("id", "")
-    confidence = float(request.args.get("confidence", 0))
-    tumor_detected = bool(int(request.args.get("tumor", 0)))
+    if not is_valid_result_id(result_id):
+        flash("Result not found. Please upload a new image.", "error")
+        return redirect(url_for("index"))
+
+    try:
+        confidence = float(request.args.get("confidence", 0))
+    except ValueError:
+        confidence = 0.0
+
+    try:
+        tumor_detected = bool(int(request.args.get("tumor", 0)))
+    except ValueError:
+        tumor_detected = False
+
     segs_raw = request.args.get("segs", "")
 
     segments = []
@@ -91,14 +116,17 @@ def results():
         for part in segs_raw.split("|"):
             bits = part.split(":")
             if len(bits) == 3:
-                segments.append({
-                    "label": bits[0],
-                    "percentage": float(bits[1]),
-                    "color": bits[2],
-                })
+                try:
+                    segments.append({
+                        "label": bits[0],
+                        "percentage": float(bits[1]),
+                        "color": bits[2],
+                    })
+                except ValueError:
+                    continue
 
     out_dir = os.path.join(OUTPUT_FOLDER, result_id)
-    if not result_id or not os.path.isdir(out_dir):
+    if not os.path.isdir(out_dir):
         flash("Result not found. Please upload a new image.", "error")
         return redirect(url_for("index"))
 
@@ -134,5 +162,5 @@ def health():
 
 
 if __name__ == "__main__":
-    # start on port 8000 instead of 5000
-    app.run(host="0.0.0.0", port=8000)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
